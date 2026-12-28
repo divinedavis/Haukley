@@ -42,5 +42,16 @@ target 'StreamTV' do
         bc.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
       end
     end
+
+    # Xcode 27 refuses targets below tvOS 15, and some pods still ask for 11.
+    # Lift only those, to the version the app itself needs.
+    minimum = Gem::Version.new(min_ios_version_supported)
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |bc|
+        current = bc.build_settings['TVOS_DEPLOYMENT_TARGET']
+        next if current.nil? || Gem::Version.new(current) >= minimum
+        bc.build_settings['TVOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+      end
+    end
   end
 end

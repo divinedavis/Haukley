@@ -4,6 +4,9 @@
 #   SIM_UDID=<free iPhone simulator> iphone/scripts/smoke_test.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Xcode 27.1 (iOS 27 SDK): sets DEVELOPER_DIR for this script.
+# shellcheck disable=SC1091
+source scripts/xcode27.sh
 : "${SIM_UDID:?set SIM_UDID to a free iPhone simulator}"
 xcodebuild -project Haukley.xcodeproj -scheme Haukley -destination "platform=iOS Simulator,id=$SIM_UDID" \
     -derivedDataPath build/smoke -quiet build CODE_SIGNING_ALLOWED=NO

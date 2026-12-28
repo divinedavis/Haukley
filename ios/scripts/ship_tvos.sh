@@ -8,6 +8,9 @@
 #   ios/scripts/ship_tvos.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Xcode 27.1 (tvOS 27 SDK): sets DEVELOPER_DIR for this script.
+# shellcheck disable=SC1091
+source ../iphone/scripts/xcode27.sh
 # shellcheck disable=SC1091
 source ../iphone/scripts/asc-config.env
 
