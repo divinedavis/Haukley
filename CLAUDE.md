@@ -124,10 +124,15 @@ Submit only on the owner's explicit go.
 - **No Google Fonts, ever**: Inter is self-hosted in web/fonts/ (OFL); both CSPs say
   `font-src 'self'`. `tests/test_no_google_fonts.py` fails if a Google font host comes back.
 
-## npm audit (audit L6, 2026-10-07)
+## npm audit and GitHub alerts (audit L6, 2026-10-07; cleared 2026-12-29)
 
-- `shell-quote` is pinned `^1.11.0` via package.json `overrides` (critical command-injection,
-  pulled in by react-devtools-core / launch-editor). Remaining advisories are build/test tooling
-  only, never shipped in an app bundle: `braces` <=3.0.3 and `sprintf-js` <=1.1.3 have **no
-  patched release**; the rest resolve only through jest 30 / RN CLI majors that
-  react-native-tvos 0.83 doesn't support. Re-check when react-native-tvos moves up.
+- `npm audit` reads 0 since 2026-12-29 (`npm audit fix`, no `--force`: every advisory had a
+  release inside the ranges react-native-tvos 0.83 allows). `shell-quote` stays pinned
+  `^1.11.0` via package.json `overrides`. All of it is build/test tooling (RN CLI, Metro,
+  jest, eslint), never shipped in an app bundle; after a lock change run `tests/run_fast.sh`
+  and `npx react-native bundle --platform ios --dev false --entry-file index.js
+  --bundle-output /tmp/x/main.jsbundle` (Metro + terser) before pushing.
+- Gemfile.lock is CocoaPods only. One alert cannot be upgraded away: Active Support
+  GHSA-8474-xrp6-wh69 (fixed in 8.0.5.2; cocoapods-core requires < 8). Dismissed on GitHub as
+  not used; `tests/test_dependency_guards.py` holds the reason and fails when CocoaPods
+  accepts Active Support 8, which is when to upgrade and delete that test.
